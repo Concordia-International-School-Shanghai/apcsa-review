@@ -1,10 +1,10 @@
 {
-  "bankVersion": "2026.11.22",
-  "build": "2026.11.23-class-pacing.1",
+  "bankVersion": "2026.12.01",
+  "build": "2026.12.01-iteration-practice.1",
   "course": "apcsa",
   "formatVersion": 1,
-  "htmlSha256": "24de87260caac7779f38c1643593f12efc60812e7af2fe34329e44e30782f3f3",
-  "offlineZip": "offline/2026.11.23-class-pacing.1/apcsa-review.zip",
-  "offlineZipSha256": "e51f54857e377ed605944eebedefe11a48a376b0305e6cf4dedbac784b879573",
-  "releaseSequence": 9
+  "htmlSha256": "87abf7d1bef4db97e09a80d3071c8ba52cdd5b165f06c60b088e0762bb6d6e76",
+  "offlineZip": "offline/2026.12.01-iteration-practice.1/apcsa-review.zip",
+  "offlineZipSha256": "2b432d018342f2bd2fdb6245cdcf3ba81c97c11d988cfabe0c5a355d0f9aaa5d",
+  "releaseSequence": 10
 }
