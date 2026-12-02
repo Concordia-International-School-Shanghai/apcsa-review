@@ -39,3 +39,7 @@ Payload v8 backups require a compatible updated app. Keep older backups too;
 
 Your progress stays in this browser; downloading a backup does not submit it.
 Submit only the progress JSON when requested, not the app ZIP or HTML.
+
+AP mixed assignments use v9 progress backups. This app imports compatible
+older AP backups for the same Student ID. To recover a v9 backup, use this
+release or its matching offline copy, not a v8 app. Keep your pre-update backup.

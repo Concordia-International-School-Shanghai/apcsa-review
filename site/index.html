@@ -346,7 +346,7 @@ details.code-disclosure[open] summary { margin-bottom: .5rem; }
 </style>
 </head>
 <body>
-  <header class="app ap-release" data-update-date="2 Dec 2026">
+  <header class="app ap-release" data-update-date="3 Dec 2026">
     <div class="brand-row">
       <h1>AP CSA Review</h1>
       <div class="who" id="who"></div>
@@ -2150,7 +2150,7 @@ details.code-disclosure[open] summary { margin-bottom: .5rem; }
 /* AP release identity and visible marker; the content bank is versioned separately. */
 (function (root) {
   'use strict';
-  var info = { id: '2026.12.02-selection-five.1', releaseSequence: 12 };
+  var info = { id: '2026.12.03-mixed-assignment.1', releaseSequence: 13 };
   if (typeof module !== 'undefined' && module.exports) module.exports = info;
   else root.AppBuild = info;
   if (typeof document !== 'undefined') {
@@ -2763,7 +2763,7 @@ details.code-disclosure[open] summary { margin-bottom: .5rem; }
   function number(x) { return Number.isSafeInteger(x) && x >= 0; }
   function scheduled(r) { return r.route === 'daily' || r.route === 'extra'; }
   function key(c) { return JSON.stringify([c.route, c.date || null, c.roundSessionId || null,
-    c.label || null, c.pathwayId || null, c.ids || []]); }
+    c.label || null, c.pathwayId || null, c.ids || []].concat(c.assignmentCode ? [c.assignmentCode] : [])); }
   function find(list, id) { return (list || []).find(function (r) { return r.id === id; }) || null; }
   function active(list, context) {
     return (list || []).filter(function (r) { return r.status === 'active' && (!context || key(r.context) === key(context)); });
@@ -2832,6 +2832,7 @@ details.code-disclosure[open] summary { margin-bottom: .5rem; }
       label: typeof value.context.label === 'string' ? value.context.label : null,
       pathwayId: typeof value.context.pathwayId === 'string' ? value.context.pathwayId : null,
       ids: strings(value.context.ids) ? value.context.ids.slice() : [] };
+    if (value.context.assignmentCode) run.context.assignmentCode = value.context.assignmentCode;
     run.view = snapshot(v); run.view.runId = run.id;
     run.view.adhocLabel = run.context.label;
     run.view.sessionType = scheduled(run) ? null : run.route;
@@ -3115,9 +3116,13 @@ details.code-disclosure[open] summary { margin-bottom: .5rem; }
     }));
   }
   function validate(p, identity) {
-    if (!object(p) || !Number.isInteger(p.v) || p.v < 1 || p.v > 8) throw Error('Unsupported progress payload version. Keep this file and use a compatible app.');
+    var maxVersion = identity.courseId === 'apcsa' && globalThis.ApAssignments ? 9 : 8;
+    if (!object(p) || !Number.isInteger(p.v) || p.v < 1 || p.v > maxVersion) throw Error('Unsupported progress payload version. Keep this file and use a compatible app.');
     if (p.courseId && p.courseId !== identity.courseId) throw Error('Different course identity.');
     if ((p.v >= 7 || p.studentId != null) && p.studentId !== identity.studentId) throw Error('Different student identity.');
+    if (p.v < 9 && ((Array.isArray(p.flashRuns) && p.flashRuns.some(r => r && r.context && r.context.assignmentCode != null)) ||
+        (Array.isArray(p.mcqRuns) && p.mcqRuns.some(r => r && r.context && r.context.route === 'ap-assigned'))))
+      throw Error('AP assignments require a v9 AP backup.');
     if (p.v < 7) return;
     if (p.courseId !== identity.courseId || p.app !== identity.courseId + '_review') throw Error('Invalid course/app identity.');
     if (!Array.isArray(p.state)) throw Error('Invalid scheduling-state array.');
@@ -3191,6 +3196,78 @@ details.code-disclosure[open] summary { margin-bottom: .5rem; }
 
 </script>
 <script>
+/* Self-contained AP assignment plans. All student work belongs to the existing runs. */
+(function (root) {
+  'use strict';
+  function plan(label, cards, questions) {
+    if (typeof label !== 'string' || !label.trim() || label.length > 100) throw Error('Use a label of 1 to 100 characters.');
+    function refs(list) {
+      if (!Array.isArray(list) || !list.length || list.length > 60) throw Error('Each block needs 1 to 60 items.');
+      var ids = new Set();
+      return list.map(function (p) {
+        if (!Array.isArray(p) || p.length !== 2 || typeof p[0] !== 'string' ||
+            !/^[a-z0-9][a-z0-9_.-]{0,119}$/i.test(p[0]) || !Number.isSafeInteger(p[1]) || p[1] < 1)
+          throw Error('Invalid assignment item or version.');
+        if (ids.has(p[0])) throw Error('Duplicate item: ' + p[0]);
+        ids.add(p[0]); return [p[0], p[1]];
+      });
+    }
+    return { kind:'session-code', v:2, course:'apcsa', label:label.trim(), cards:refs(cards), questions:refs(questions) };
+  }
+  function encode(p) {
+    return btoa(unescape(encodeURIComponent(JSON.stringify(plan(p.label, p.cards, p.questions)))));
+  }
+  function decode(code) {
+    if (typeof code !== 'string' || code.length > 40000) throw Error('Invalid assignment code length.');
+    var p = JSON.parse(decodeURIComponent(escape(atob(code.trim()))));
+    if (!p || p.kind !== 'session-code' || p.v !== 2 || p.course !== 'apcsa') throw Error('Not an AP assignment code.');
+    return plan(p.label, p.cards, p.questions);
+  }
+  function problem(p, bank) {
+    for (var type of ['flashcard', 'mcq']) {
+      for (var ref of (type === 'flashcard' ? p.cards : p.questions)) {
+        var it = Object.prototype.hasOwnProperty.call(bank, ref[0]) && bank[ref[0]];
+        if (!it || it.status !== 'active' || it.type !== type) return ref[0] + ' is unavailable.';
+        if ((it.version || 1) !== ref[1]) return ref[0] + ' has changed since this code was made.';
+      }
+    }
+    return '';
+  }
+  function matches(queue, refs, id, version) {
+    return Array.isArray(queue) && queue.length === refs.length && queue.every(function (q,i) {
+      return q && q[id] === refs[i][0] && q[version] === refs[i][1];
+    });
+  }
+  function checkLinks(flash, questions, otherFlash) {
+    var parents = new Map(), previous = new Map((otherFlash || []).map(r=>[r.id,r]));
+    (flash || []).forEach(function (r) {
+      var c = r && r.context && r.context.assignmentCode, old = previous.get(r.id);
+      if (old && (old.context.assignmentCode || null) !== (c || null)) throw Error('Conflicting assignment link.');
+      if (c === undefined) return;
+      var p = decode(c);
+      if (r.courseId !== 'apcsa' || r.route !== 'session-code' || encode(p) !== c || p.label !== r.context.label ||
+          !r.view.adhoc || !r.view.round || !r.view.round.adhoc ||
+          JSON.stringify(r.context.ids) !== JSON.stringify(p.cards.map(x=>x[0])) ||
+          JSON.stringify(r.view.round.queue) !== JSON.stringify(r.view.queue) ||
+          !matches(r.originalQueue,p.cards,'cardId','cardVersion') ||
+          JSON.stringify(r.view.queue) !== JSON.stringify(p.cards.map(x=>x[0])) ||
+          (r.status === 'completed' && r.view.idx !== p.cards.length)) throw Error('Invalid assigned flashcard run.');
+      parents.set(r.id,r);
+    });
+    (questions || []).forEach(function (r) {
+      if (!r.context || r.context.route !== 'ap-assigned') return;
+      var owner = parents.get(r.context.routeId);
+      if (!owner || owner.status !== 'completed' || r.id !== owner.id + ':questions' ||
+          !matches(r.originalQueue,decode(owner.context.assignmentCode).questions,'itemId','itemVersion') ||
+          JSON.stringify(r.view.queue) !== JSON.stringify(r.originalQueue.map(x=>x.itemId)))
+        throw Error('Invalid assigned question run.');
+    });
+  }
+  var api = { plan:plan, encode:encode, decode:decode, problem:problem, checkLinks:checkLinks };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.ApAssignments = api;
+})(globalThis);
+
 /*
  * The student's saved profile: its shape and load-time defaults, the device
  * identity, the flashcard review log, the progress export payload, and the
@@ -3232,7 +3309,7 @@ details.code-disclosure[open] summary { margin-bottom: .5rem; }
 
   // The progress payload version (data.v). Never the wrapper's v, which is
   // the signing key id.
-  var PAYLOAD_VERSION = 8;
+  var PAYLOAD_VERSION = root.ApAssignments ? 9 : 8;
   var SESSION_TYPES = ['daily', 'extra', 'session-code', 'practice-now', 'targeted-review'];
   var DEVICE_ID_RE = /^[0-9a-z]{6,32}$/;
 
@@ -3513,6 +3590,7 @@ details.code-disclosure[open] summary { margin-bottom: .5rem; }
       root.CourseProgress.validate(d.courseProgress, id);
       root.CourseProgress.validateContent(d.courseProgress, ctx && ctx.courseResource);
     }
+    if (root.ApAssignments) root.ApAssignments.checkLinks(d.flashRuns, d.mcqRuns);
     d.progressVersion = PAYLOAD_VERSION;
     d.studentId = id;
     d.settings = d.settings || { typeAnswer: true };
@@ -3773,6 +3851,7 @@ details.code-disclosure[open] summary { margin-bottom: .5rem; }
   // Returns { migrated: [migrationId], legacy: [copy], log: [entry], counts }.
   function importProgress(d, p, env) {
     Records.validate(p, { courseId: env.courseId, studentId: d.studentId });
+    if (root.ApAssignments) root.ApAssignments.checkLinks(p.flashRuns, p.mcqRuns, d.flashRuns);
     Records.conflicts(d.flashReviews, p.reviews, 'review', function (r) { return r.id; });
     Records.conflicts(d.mcqAttempts, p.mcqAttempts, 'answer', function (r) { return r.id || (r.itemId && r.ts ? r.itemId + ':' + r.ts : null); });
     if (p.v >= 7) {
@@ -3792,6 +3871,7 @@ details.code-disclosure[open] summary { margin-bottom: .5rem; }
     }
     var mig = Mig.migratePayload(p, env);
     var counts = mergeProgress(d, p, env);
+    if (root.ApAssignments) root.ApAssignments.checkLinks(d.flashRuns, d.mcqRuns);
     applyDeckToggles(d, env.manifest, env.items);
     return { migrated: mig.ran, legacy: mig.legacy, log: mig.log, counts: counts };
   }
@@ -3980,6 +4060,7 @@ details.code-disclosure[open] summary { margin-bottom: .5rem; }
   var Assessment = window.Assessment;
   var FreeResponse = window.FreeResponse;
   var Mcq = window.McqSessions;
+  var Assign = window.ApAssignments;
   var practiceEl = document.getElementById('free-response-practice');
   var FREE_RESPONSE = practiceEl && practiceEl.textContent.trim()
     ? JSON.parse(practiceEl.textContent) : null;
@@ -4466,6 +4547,7 @@ details.code-disclosure[open] summary { margin-bottom: .5rem; }
     var v = view.name;
     if (v === 'setup') appEl.appendChild(renderSetup());
     else if (v === 'home') appEl.appendChild(renderHome());
+    else if (v === 'assignment' && Assign) appEl.appendChild(assignmentPreview(view.code));
     else if (v === 'flash') appEl.appendChild(renderFlash());
     else if (v === 'flashSaved') appEl.appendChild(renderSavedFlash());
     else if (v === 'flashDone') appEl.appendChild(renderSessionDone('Flashcard revision', view.summary));
@@ -4665,6 +4747,10 @@ details.code-disclosure[open] summary { margin-bottom: .5rem; }
     frag.appendChild(classSetup());
     var pacingReminder = renderPacingReminder();
     if (pacingReminder) frag.appendChild(pacingReminder);
+    if (Assign) data.flashRuns.filter(r => r.context.assignmentCode).forEach(function (r) {
+      var child = assignmentChild(r);
+      if (!child || child.status === 'active') frag.appendChild(assignmentControls(r.context.assignmentCode, r));
+    });
 
     if (previewActive) {
       frag.appendChild(el('div', { class: 'panel preview-panel' }, [
@@ -4758,7 +4844,7 @@ details.code-disclosure[open] summary { margin-bottom: .5rem; }
     }
     if (anyCards) {
       reconcileFlashRunAvailability();
-      FlashRuns.active(data.flashRuns).forEach(function (run) { flashPanel.appendChild(savedFlashControls(run)); });
+      FlashRuns.active(data.flashRuns).filter(r => !r.context.assignmentCode).forEach(function (run) { flashPanel.appendChild(savedFlashControls(run)); });
       // Ad hoc session runner (spec update 1, Part 2), collapsed until a
       // teacher actually hands out codes; the capability stays intact as the
       // eventual delivery vehicle for misconception resurfacing.
@@ -4812,7 +4898,7 @@ details.code-disclosure[open] summary { margin-bottom: .5rem; }
       mcqPanel.appendChild(row);
     });
     Mcq.active(data.mcqRuns).forEach(function (run) {
-      mcqPanel.appendChild(savedMcqControls(run));
+      if (run.context.route !== 'ap-assigned') mcqPanel.appendChild(savedMcqControls(run));
     });
     if (moduleGroups.length === 0) {
       mcqPanel.appendChild(el('div', { class: 'notice', text: 'No multiple choice questions are available yet. Modules turn on automatically as questions are activated in the bank.' }));
@@ -5310,6 +5396,7 @@ details.code-disclosure[open] summary { margin-bottom: .5rem; }
 
   function restoreFlashRun(run) {
     expireFlashRuns();
+    if (run.context.assignmentCode && assignmentProblem(run)) { view = { name: 'assignment', code: run.context.assignmentCode }; return; }
     if (run.status !== 'active' && run.status !== 'completed') { view = { name: 'home' }; return; }
     if (run.status === 'completed') {
       // A completion screen is historical, not a request for today's round.
@@ -5376,6 +5463,7 @@ details.code-disclosure[open] summary { margin-bottom: .5rem; }
   function startFlash(adhocIds, label, sessionType, routeContext, restarted) {
     var ctx = flashContext();
     ctx.routeContext = Object.assign({ label: label || null }, routeContext || {});
+    delete ctx.routeContext.assignmentCode; // The portable plan belongs to the run, not each selection record.
     var dailyRound = null;
     if (!adhocIds) {
       if (restarted) {
@@ -5396,6 +5484,7 @@ details.code-disclosure[open] summary { margin-bottom: .5rem; }
     var context = { route: route, date: adhocIds ? null : ctx.date,
       roundSessionId: dailyRound ? dailyRound.sessionId : null, label: label || null,
       pathwayId: routeContext && routeContext.pathwayId || null, ids: adhocIds ? adhocIds.slice() : [] };
+    if (routeContext && routeContext.assignmentCode) context.assignmentCode = routeContext.assignmentCode;
     var existing = FlashRuns.active(data.flashRuns, context);
     if (existing.length && !restarted) { go('flashSaved', { context: context }); return; }
     var round = adhocIds ? Flash.adHoc(data, queue, sessionType, ctx) : null;
@@ -5419,7 +5508,66 @@ details.code-disclosure[open] summary { margin-bottom: .5rem; }
     go('flash', next);
   }
 
+  function assignmentChild(owner) { return Mcq.find(data.mcqRuns, owner.id + ':questions'); }
+
+  function assignmentProblem(owner) {
+    return Assign.problem(Assign.decode(owner.context.assignmentCode), ITEM_BY_ID);
+  }
+
+  function assignmentControls(code, owner) {
+    var p = Assign.decode(code), child = owner && assignmentChild(owner);
+    var problem = Assign.problem(p, ITEM_BY_ID);
+    var panel = el('section', { class: 'panel assigned-practice' }, [
+      el('h3', { text: p.label }),
+      el('p', { text: p.cards.length + (p.cards.length === 1 ? ' flashcard' : ' flashcards') +
+        ', then ' + p.questions.length + (p.questions.length === 1 ? ' question' : ' questions') })
+    ]);
+    if (child && child.status === 'completed') {
+      panel.appendChild(el('p', { role: 'status', text: 'Assignment completed. Your ratings and answers remain in your progress.' }));
+    } else if (child && child.status !== 'active') {
+      panel.appendChild(el('p', { text: 'This assignment session has ended. Your recorded work is kept.' }));
+    } else if (problem) {
+      panel.appendChild(el('p', { role: 'status', text: problem + ' This exact assignment cannot continue in this copy. No items were skipped or replaced. Your recorded work is kept.' }));
+    } else {
+      var ready = owner && owner.status === 'completed';
+      var position = child ? child.view.idx + 1 : 1;
+      var title = !owner ? 'Start assigned practice' : 'Continue assigned practice \u00b7 ' +
+        (ready ? 'Question ' + position + ' of ' + p.questions.length :
+                 'Card ' + (owner.view.idx + 1) + ' of ' + p.cards.length);
+      panel.appendChild(el('button', { class: 'primary', text:title, onClick:function (event) {
+        if (!owner) {
+          if (data.flashRuns.some(r => r.context.assignmentCode === code)) { go('assignment',{code:code}); return; }
+          startFlash(p.cards.map(x=>x[0]), p.label, 'session-code', { assignmentCode:code }); focusFlash(event); return;
+        }
+        if (!ready) { restoreFlashRun(owner); render(); focusFlash(event); return; }
+        var run = assignmentChild(owner);
+        if (!run) {
+          var selected = p.questions.map(pair => ITEM_BY_ID[pair[0]]);
+          run = Mcq.create(selected, selected, { route:'ap-assigned', routeId:owner.id, sessionSize:'all' },
+            { id:owner.id + ':questions', now:new Date().toISOString(), studentId:studentId, courseId:courseId() });
+          data.mcqRuns.push(run);
+        }
+        data.flashResumeId = null;
+        resumeMcq(run); focusMcq(event);
+      } }));
+      if (child) panel.appendChild(el('button',{text:'End session',onClick:function () { endMcq(child); }}));
+    }
+    return panel;
+  }
+
+  function assignmentPreview(code) {
+    var rows = data.flashRuns.filter(r => r.context.assignmentCode === code);
+    var panel = el('div', {}, (rows.length ? rows : [null]).map(r => assignmentControls(code, r)));
+    panel.appendChild(el('button', {text:'Back to home', onClick:function () { go('home'); }}));
+    return panel;
+  }
+
   function runSessionCode(text) {
+    if (Assign && text.length <= 40000) {
+      var mixed;
+      try { mixed = Assign.decode(text); } catch (_) { /* Keep the v1 parser and error handling. */ }
+      if (mixed) { go('assignment', { code: Assign.encode(mixed) }); return; }
+    }
     var parsed = Shared.parseSessionCode(text);
     if (!parsed.ok) { toast('That session code is not readable (' + parsed.reason + ').'); return; }
     // Codes bypass due dates and the new-card cap, but never the status
@@ -5509,6 +5657,8 @@ details.code-disclosure[open] summary { margin-bottom: .5rem; }
   }
 
   function renderFlash() {
+    var assigned = currentFlashRun();
+    if (assigned && assigned.context.assignmentCode && assignmentProblem(assigned)) return assignmentPreview(assigned.context.assignmentCode);
     if (!flashStillToday()) return renderHome();
     // Pin the shown item and its selection reference through reveal/rating.
     // Reconcile only before displaying the next card or resuming a visit.
@@ -5711,6 +5861,11 @@ details.code-disclosure[open] summary { margin-bottom: .5rem; }
     view.summary[correct ? 'correct' : 'missed'] += 1;
     view.summary.total = flashRatedCount(view.summary);
     view.idx += 1; view.revealed = false; view.typed = ''; view.presented = null;
+    // Persist the last rating and the cross-day handoff in the same profile write.
+    var r = currentFlashRun();
+    if (r && r.context.assignmentCode && view.idx === r.originalQueue.length) {
+      view.name = 'flashDone'; FlashRuns.close(r, 'completed', new Date().toISOString());
+    }
     checkpointFlash();
   }
 
@@ -5723,6 +5878,7 @@ details.code-disclosure[open] summary { margin-bottom: .5rem; }
         tile(summary.correct, 'Correct'),
         tile(summary.missed, 'Missed')
       ]),
+      currentFlashRun() && currentFlashRun().context.assignmentCode ? assignmentControls(currentFlashRun().context.assignmentCode, currentFlashRun()) : null,
       summary.unknown ? el('p', { class: 'meta', text: summary.unknown + ' earlier completed cards have no recorded rating detail.' }) : null,
       el('p', { class: 'muted', style: 'margin-top:.8rem', text: (saveFailed ? 'Progress is on this page only. ' : 'Progress saved. ') + 'Cards you missed return sooner; cards you knew return later.' }),
       el('div', { class: 'btn-row' }, [
@@ -6292,6 +6448,11 @@ details.code-disclosure[open] summary { margin-bottom: .5rem; }
   }
 
   function renderMcq() {
+    var assigned = currentMcqRun();
+    if (assigned && assigned.context.route === 'ap-assigned') {
+      var owner = FlashRuns.find(data.flashRuns, assigned.context.routeId);
+      if (assignmentProblem(owner)) return assignmentPreview(owner.context.assignmentCode);
+    }
     refreshMcqQueue();
     var run = currentMcqRun();
     if (run && run.context.route === 'curated-first-pass' && !Routes.curatedRunMatches(run, firstPass(run.context.routeId))) {
@@ -6312,7 +6473,8 @@ details.code-disclosure[open] summary { margin-bottom: .5rem; }
     var item = ITEM_BY_ID[id];
     var panel = el('div', { class: 'panel mcq-panel' });
     var unit3Question = window.FoCSU3 && item && item.id.indexOf('FoCS-U03-P-') === 0;
-    panel.appendChild(sessionHeader('MCQ practice', view.idx, view.queue.length, function () { go('home'); }, unit3Question ? 'Question' : 'Card'));
+    var isAssigned = run && run.context.route === 'ap-assigned';
+    panel.appendChild(sessionHeader(isAssigned ? 'Assigned questions' : 'MCQ practice', view.idx, view.queue.length, function () { go('home'); }, unit3Question || isAssigned ? 'Question' : 'Card'));
     panel.appendChild(el('p', { class: 'meta session-statistics', text: 'This session: ' + view.attempts.length + ' of ' + view.queue.length + ' answered.' }));
     if (view.feedbackUnavailable) {
       var recorded = view.attempts.find(function (a) { return a.itemId === id; });
@@ -6325,6 +6487,7 @@ details.code-disclosure[open] summary { margin-bottom: .5rem; }
     if (unit3Question && view.idx === 0 && !view.submitted) panel.appendChild(el('p', { text: window.FoCSU3.objectiveInstruction }));
     var printedLabel = window.ApIteration && BANK.iterationPractice &&
       window.ApIteration.printedLabel(BANK.iterationPractice, item);
+    if (isAssigned && !printedLabel && /^(pc|tc)_/.test(item.deck)) printedLabel = (item.deck.startsWith('pc_') ? 'Printed PC ' : 'Printed Topic ') + item.order;
     panel.appendChild(el('div', { class: 'meta session-topic' }, [
       el('span', { class: 'chip', text: 'Topic ' + item.topic }),
       printedLabel ? el('span', { class: 'chip', text: printedLabel }) : null,
