@@ -1,15 +1,15 @@
 {
-  "bankVersion": "2026.12.01",
-  "build": "2026.12.01-iteration-practice.1",
+  "bankVersion": "2026.12.02",
+  "build": "2026.12.02-selection-five.1",
   "controlFiles": {
     ".gitattributes": "1aec5b0134f49adf69e63288ed96d91224dfc7081825bb96a3d4794c6924ad6d",
     ".github/workflows/pages.yml": "6483a2a081272e7de97ea990f0a9369c23a2b5bff67231b69e2f5ae1c6fc6772",
-    "README.md": "759565bfca711dbc17cb3ee13310990c9b0c8dbf7e444bcbc20e27af5560c9ae",
+    "README.md": "765a69086a1c89140a1ea8725309481faebeffa5bd1d1cf5a0b89425841aadc6",
     "tools/verify_release.py": "6b5534c3cf4a0cd2d1a5c795c682282c6c08e69bea848436250bdcdcdaf57cd1"
   },
   "course": "apcsa",
   "formatVersion": 1,
-  "releaseSequence": 10,
+  "releaseSequence": 12,
   "repository": "Concordia-International-School-Shanghai/apcsa-review",
   "retainedDownloads": [
     "offline/2026.11.14-flash-history.1/apcsa-review.zip",
@@ -18,11 +18,12 @@
     "offline/2026.11.15-due-status.1/apcsa-review.zip",
     "offline/2026.11.15-practice-spacing.1/apcsa-review.zip",
     "offline/2026.11.22-iteration-2-7.1/apcsa-review.zip",
-    "offline/2026.11.23-class-pacing.1/apcsa-review.zip"
+    "offline/2026.11.23-class-pacing.1/apcsa-review.zip",
+    "offline/2026.12.01-iteration-practice.1/apcsa-review.zip"
   ],
   "siteFiles": {
     "UPDATE.txt": "8fca8016045173b98d339462b1a56442e70d0495af3582d025ade22f085973a5",
-    "index.html": "87abf7d1bef4db97e09a80d3071c8ba52cdd5b165f06c60b088e0762bb6d6e76",
+    "index.html": "09a72d3b2d68da53a5d2554c887608e1f1c5199617810dd44c01adbcab068023",
     "offline/2026.11.14-flash-history.1/apcsa-review.zip": "569f273a3702fcb3b4d343ca16865b44d0e37121179c52482594768334355edd",
     "offline/2026.11.14-pages.1/apcsa-review.zip": "edf240698043b3eff1a7bd2d938ad6609fddd39886508352913083ab6601a767",
     "offline/2026.11.14-session-updates.1/apcsa-review.zip": "c8f2d227396e0bb4fd822af659a1f978dc1a1e79af3cf2624345101a7e7bd907",
@@ -31,6 +32,7 @@
     "offline/2026.11.22-iteration-2-7.1/apcsa-review.zip": "751560ea783c3cad086c6ca60a99549ce5601eb7e99d11b7351a4759b223aecd",
     "offline/2026.11.23-class-pacing.1/apcsa-review.zip": "e51f54857e377ed605944eebedefe11a48a376b0305e6cf4dedbac784b879573",
     "offline/2026.12.01-iteration-practice.1/apcsa-review.zip": "2b432d018342f2bd2fdb6245cdcf3ba81c97c11d988cfabe0c5a355d0f9aaa5d",
-    "release.json": "99ecc4c84c9ca840f931424e971db7e643e72bec2f8f9bd6b011a7f8ff81ff17"
+    "offline/2026.12.02-selection-five.1/apcsa-review.zip": "5789c4b41d3e1205f52d937d73c59960b84aa35ee739e5a1aa265a1f1d0c2be5",
+    "release.json": "3924b357f30c4813dc33b4a5762c352c7dd005728fcd62ac9c668f50cd67a413"
   }
 }
