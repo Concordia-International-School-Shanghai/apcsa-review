@@ -343,6 +343,11 @@ details.code-disclosure[open] summary { margin-bottom: .5rem; }
 /* Approved AP visual identity; semantic feedback colours remain separate. */
 :root { --accent: #265d90; --accent-hover: #1d4972; }
 
+.iteration-module h3, .iteration-module p { margin: 0 0 .35rem; }
+.iteration-start, .iteration-additional { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem .75rem; }
+.iteration-start { margin-block: .65rem 1rem; }
+.iteration-module .practice-options { margin-top: .4rem; }
+
 </style>
 </head>
 <body>
@@ -2150,7 +2155,7 @@ details.code-disclosure[open] summary { margin-bottom: .5rem; }
 /* AP release identity and visible marker; the content bank is versioned separately. */
 (function (root) {
   'use strict';
-  var info = { id: '2026.12.03-mixed-assignment.1', releaseSequence: 13 };
+  var info = { id: '2026.12.03-iteration-full-check.1', releaseSequence: 14 };
   if (typeof module !== 'undefined' && module.exports) module.exports = info;
   else root.AppBuild = info;
   if (typeof document !== 'undefined') {
@@ -4003,14 +4008,21 @@ details.code-disclosure[open] summary { margin-bottom: .5rem; }
     } });
   }
 
-  function panel(el, resource, start) {
-    return el('section', { class: 'curated-practice', 'aria-labelledby': 'ap-iteration-practice-title' }, [
-      el('h3', { id: 'ap-iteration-practice-title', text: 'Iteration practice' }),
-      el('p', { text: 'Planned class practice: seven Progress Check questions, then written PC 19.' }),
-      el('div', { class: 'btn-row' }, [
-        el('button', { class: 'primary', text: 'Start planned class practice', onClick: function () { start('meeting'); } }),
-        el('button', { text: 'Topic Questions (17)', onClick: function () { start('topic'); } }),
-        el('button', { text: 'Progress Check (21)', onClick: function () { start('progress'); } })
+  function moduleRow(el, resource, answered, start, openPicker) {
+    var pc = resource.sets.progress, tc = resource.sets.topic;
+    var count = pc.filter(function (id) { return answered[id]; }).length;
+    return el('section', { class: 'module-row iteration-module', 'aria-labelledby': 'ap-iteration-title' }, [
+      el('h3', { id: 'ap-iteration-title', text: '2.7\u20132.12 Iteration' }),
+      el('p', { text: 'Complete all ' + pc.length + ' Progress Check questions.' }),
+      el('div', { class: 'iteration-start' }, [
+        el('button', { class: 'primary', text: 'Progress Check (' + pc.length + ' questions)',
+          onClick: function () { start('progress'); } }),
+        el('span', { class: 'muted', text: count + ' of ' + pc.length + ' answered at current versions' })
+      ]),
+      el('div', { class: 'btn-row iteration-additional' }, [
+        el('span', { text: 'Additional practice' }),
+        el('button', { text: 'Topic Questions (' + tc.length + ')', onClick: function () { start('topic'); } }),
+        el('button', { text: 'Custom practice', onClick: openPicker })
       ]),
       el('details', { class: 'practice-options' }, [
         el('summary', { text: 'Written practice PDFs' }),
@@ -4032,7 +4044,7 @@ details.code-disclosure[open] summary { margin-bottom: .5rem; }
     return writtenButton(el, resource, '19', handoffText);
   }
 
-  root.ApIteration = { route: route, items: items, printedLabel: printedLabel, panel: panel, handoff: handoff };
+  root.ApIteration = { route: route, items: items, printedLabel: printedLabel, moduleRow: moduleRow, handoff: handoff };
 })(window);
 
 /*
@@ -4869,12 +4881,6 @@ details.code-disclosure[open] summary { margin-bottom: .5rem; }
       ])
     ]);
     var moduleGroups = window.Progress.modulesWithItems(mcqAll, BANK.catalog);
-    if (window.ApIteration && BANK.iterationPractice) {
-      mcqPanel.appendChild(window.ApIteration.panel(el, BANK.iterationPractice, function (name) {
-        startMcq([], { route: window.ApIteration.route, routeId: name, moduleId: 'u2b',
-          filter: name === 'topic' ? 'tc' : 'pc', sessionSize: 'all' });
-      }));
-    }
     if (window.FoCSU3 && moduleGroups.some(function (g) { return g.module.id === 'u3'; })) {
       mcqPanel.appendChild(el('p', { text: window.FoCSU3.objectiveInstruction }));
     }
@@ -4905,6 +4911,14 @@ details.code-disclosure[open] summary { margin-bottom: .5rem; }
     } else {
       mcqPanel.appendChild(el('p', { class: 'muted', text: 'Pick a module to practice. Questions are grouped by topic.' }));
       moduleGroups.forEach(function (group) {
+        if (group.module.id === 'u2b' && window.ApIteration && BANK.iterationPractice) {
+          mcqPanel.appendChild(window.ApIteration.moduleRow(el, BANK.iterationPractice, answeredMcq,
+            function (set) {
+              startMcq([], { route: window.ApIteration.route, routeId: set, moduleId: group.module.id,
+                filter: set === 'topic' ? 'tc' : 'pc', sessionSize: 'all' });
+            }, function () { go('mcqModule', { moduleId: group.module.id, filter: 'all' }); }));
+          return;
+        }
         var available = group.items.length;
         var answeredCount = group.items.filter(function (it) { return answeredMcq[it.id]; }).length;
         mcqPanel.appendChild(el('div', { class: 'row-between module-row' }, [
