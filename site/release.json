@@ -1,10 +1,10 @@
 {
   "bankVersion": "2026.12.02",
-  "build": "2026.12.03-iteration-full-check.1",
+  "build": "2026.12.03-iteration-mcq-only.1",
   "course": "apcsa",
   "formatVersion": 1,
-  "htmlSha256": "fddb22802436a64f39eca2649a1584d5170d58eca325b854280987e94b55514c",
-  "offlineZip": "offline/2026.12.03-iteration-full-check.1/apcsa-review.zip",
-  "offlineZipSha256": "358631db3f0e85d488a55ce91b4a3b9e8332ce0f1f7f03d058d0f2a94ec64c1b",
-  "releaseSequence": 14
+  "htmlSha256": "707eba07af18d1e57880cd5d41d32bfe84bddcafb77c825cb2e6b5082100c01a",
+  "offlineZip": "offline/2026.12.03-iteration-mcq-only.1/apcsa-review.zip",
+  "offlineZipSha256": "152a33e9690814cf18d33b718837db60a6ee85e8aa6282e1ed7c29e355e790f2",
+  "releaseSequence": 15
 }
