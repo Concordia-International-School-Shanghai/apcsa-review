@@ -1,15 +1,15 @@
 {
-  "bankVersion": "2026.12.02",
-  "build": "2026.12.03-iteration-mcq-only.1",
+  "bankVersion": "2026.12.09",
+  "build": "2026.12.09-pc12-layout.1",
   "controlFiles": {
     ".gitattributes": "1aec5b0134f49adf69e63288ed96d91224dfc7081825bb96a3d4794c6924ad6d",
     ".github/workflows/pages.yml": "6483a2a081272e7de97ea990f0a9369c23a2b5bff67231b69e2f5ae1c6fc6772",
-    "README.md": "1af8f01b16a77a200774ef89adc98b8f311b6062556dbc8c4ad903af48d15d35",
+    "README.md": "4b7f7b374cba38c2498aa6884855cd905f7f7c9507c661a014dbbd6253e1565a",
     "tools/verify_release.py": "6b5534c3cf4a0cd2d1a5c795c682282c6c08e69bea848436250bdcdcdaf57cd1"
   },
   "course": "apcsa",
   "formatVersion": 1,
-  "releaseSequence": 15,
+  "releaseSequence": 16,
   "repository": "Concordia-International-School-Shanghai/apcsa-review",
   "retainedDownloads": [
     "offline/2026.11.14-flash-history.1/apcsa-review.zip",
@@ -22,11 +22,12 @@
     "offline/2026.12.01-iteration-practice.1/apcsa-review.zip",
     "offline/2026.12.02-selection-five.1/apcsa-review.zip",
     "offline/2026.12.03-iteration-full-check.1/apcsa-review.zip",
+    "offline/2026.12.03-iteration-mcq-only.1/apcsa-review.zip",
     "offline/2026.12.03-mixed-assignment.1/apcsa-review.zip"
   ],
   "siteFiles": {
     "UPDATE.txt": "4ccd695d8e68c488a60ed0b1e5dd8c64d312a8b4f6d2ed6e51ec3583b2ea2178",
-    "index.html": "707eba07af18d1e57880cd5d41d32bfe84bddcafb77c825cb2e6b5082100c01a",
+    "index.html": "08cb06f3de340bb77f073c8826eb3751c614bc80e1b2f05c4551de635cd82a5f",
     "offline/2026.11.14-flash-history.1/apcsa-review.zip": "569f273a3702fcb3b4d343ca16865b44d0e37121179c52482594768334355edd",
     "offline/2026.11.14-pages.1/apcsa-review.zip": "edf240698043b3eff1a7bd2d938ad6609fddd39886508352913083ab6601a767",
     "offline/2026.11.14-session-updates.1/apcsa-review.zip": "c8f2d227396e0bb4fd822af659a1f978dc1a1e79af3cf2624345101a7e7bd907",
@@ -39,6 +40,7 @@
     "offline/2026.12.03-iteration-full-check.1/apcsa-review.zip": "358631db3f0e85d488a55ce91b4a3b9e8332ce0f1f7f03d058d0f2a94ec64c1b",
     "offline/2026.12.03-iteration-mcq-only.1/apcsa-review.zip": "152a33e9690814cf18d33b718837db60a6ee85e8aa6282e1ed7c29e355e790f2",
     "offline/2026.12.03-mixed-assignment.1/apcsa-review.zip": "4aebf753c90e3eac74d57a61343161c4472e205f2a126616dea6710aae6b4c70",
-    "release.json": "a9158e17858844120b8f683c954c8a5056cfb7d6bebb73cd0e805f44b1ebc6f7"
+    "offline/2026.12.09-pc12-layout.1/apcsa-review.zip": "a6e2786e6dcf7cf1a2eed9c368f7a8d2fedeefc4dde8bf1609afdc1a6c092a39",
+    "release.json": "8f84ef13e6197073434e5acfd6770f4299e79ed87f19dcffba8d82de893404de"
   }
 }

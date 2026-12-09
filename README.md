@@ -1,7 +1,7 @@
 # AP CSA Review
 
 Student-artifact publishing repository, not the maintained engine source.
-Prepared build: `2026.12.03-iteration-mcq-only.1`. Intended project URL: https://concordia-international-school-shanghai.github.io/apcsa-review/.
+Prepared build: `2026.12.09-pc12-layout.1`. Intended project URL: https://concordia-international-school-shanghai.github.io/apcsa-review/.
 
 The hosted index and the named HTML inside its offline ZIP are byte-identical.
 See [update and backup guidance](site/UPDATE.txt). There is no cloud progress sync.
