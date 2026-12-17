@@ -1,15 +1,15 @@
 {
-  "bankVersion": "2026.12.09",
-  "build": "2026.12.17-reversible-assessment.1",
+  "bankVersion": "2026.12.17",
+  "build": "2026.12.17-core-saving.1",
   "controlFiles": {
     ".gitattributes": "1aec5b0134f49adf69e63288ed96d91224dfc7081825bb96a3d4794c6924ad6d",
     ".github/workflows/pages.yml": "6483a2a081272e7de97ea990f0a9369c23a2b5bff67231b69e2f5ae1c6fc6772",
-    "README.md": "04566131b693790d912c2fef1e640c0687f4f0c6a566a14489abe02593d9189f",
+    "README.md": "9b3685782084d0a52f650702c1d4ca914e85ef32f9a339401f553330d9fb11db",
     "tools/verify_release.py": "6b5534c3cf4a0cd2d1a5c795c682282c6c08e69bea848436250bdcdcdaf57cd1"
   },
   "course": "apcsa",
   "formatVersion": 1,
-  "releaseSequence": 18,
+  "releaseSequence": 19,
   "repository": "Concordia-International-School-Shanghai/apcsa-review",
   "retainedDownloads": [
     "offline/2026.11.14-flash-history.1/apcsa-review.zip",
@@ -25,11 +25,12 @@
     "offline/2026.12.03-iteration-mcq-only.1/apcsa-review.zip",
     "offline/2026.12.03-mixed-assignment.1/apcsa-review.zip",
     "offline/2026.12.09-pc12-layout.1/apcsa-review.zip",
-    "offline/2026.12.10-topic-progress.1/apcsa-review.zip"
+    "offline/2026.12.10-topic-progress.1/apcsa-review.zip",
+    "offline/2026.12.17-reversible-assessment.1/apcsa-review.zip"
   ],
   "siteFiles": {
     "UPDATE.txt": "4ccd695d8e68c488a60ed0b1e5dd8c64d312a8b4f6d2ed6e51ec3583b2ea2178",
-    "index.html": "f107bfbf30bb1e230eed11677b22eb71c7ac22a04098a58dd15cab55bb649e6e",
+    "index.html": "78ece137250b3303ecf9202af2df8c5d46fc5555d39219bab8ca131edfc3924c",
     "offline/2026.11.14-flash-history.1/apcsa-review.zip": "569f273a3702fcb3b4d343ca16865b44d0e37121179c52482594768334355edd",
     "offline/2026.11.14-pages.1/apcsa-review.zip": "edf240698043b3eff1a7bd2d938ad6609fddd39886508352913083ab6601a767",
     "offline/2026.11.14-session-updates.1/apcsa-review.zip": "c8f2d227396e0bb4fd822af659a1f978dc1a1e79af3cf2624345101a7e7bd907",
@@ -44,7 +45,8 @@
     "offline/2026.12.03-mixed-assignment.1/apcsa-review.zip": "4aebf753c90e3eac74d57a61343161c4472e205f2a126616dea6710aae6b4c70",
     "offline/2026.12.09-pc12-layout.1/apcsa-review.zip": "a6e2786e6dcf7cf1a2eed9c368f7a8d2fedeefc4dde8bf1609afdc1a6c092a39",
     "offline/2026.12.10-topic-progress.1/apcsa-review.zip": "c37a5800c509dfbbd2e50a1f63dd8a28a587bee53c3ff2bfb9e066887fb1307b",
+    "offline/2026.12.17-core-saving.1/apcsa-review.zip": "ab3a4c233fa7592cf6c910bba6e9090570f3c3b133d350e8dd329ee4335e4790",
     "offline/2026.12.17-reversible-assessment.1/apcsa-review.zip": "ec26151af5d1c9356b9e8c18ffbd88c323c0414c98f324fed52538a429f92197",
-    "release.json": "57cf94d8a5a544463ebe267a22289d8a02fd6ce04fcac18dc44e3449aad1054e"
+    "release.json": "2c9d4266a0de153c011ccf7ed816d3abde6f3b9a8108d8206e2a86dd26d30a5f"
   }
 }
