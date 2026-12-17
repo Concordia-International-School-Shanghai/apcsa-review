@@ -1,10 +1,10 @@
 {
   "bankVersion": "2026.12.09",
-  "build": "2026.12.10-topic-progress.1",
+  "build": "2026.12.17-reversible-assessment.1",
   "course": "apcsa",
   "formatVersion": 1,
-  "htmlSha256": "3f77b10adff119d760848b8a171344b94405f520e44c1f0ff49d4e7344cf6d24",
-  "offlineZip": "offline/2026.12.10-topic-progress.1/apcsa-review.zip",
-  "offlineZipSha256": "c37a5800c509dfbbd2e50a1f63dd8a28a587bee53c3ff2bfb9e066887fb1307b",
-  "releaseSequence": 17
+  "htmlSha256": "f107bfbf30bb1e230eed11677b22eb71c7ac22a04098a58dd15cab55bb649e6e",
+  "offlineZip": "offline/2026.12.17-reversible-assessment.1/apcsa-review.zip",
+  "offlineZipSha256": "ec26151af5d1c9356b9e8c18ffbd88c323c0414c98f324fed52538a429f92197",
+  "releaseSequence": 18
 }
